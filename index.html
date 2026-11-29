@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7th Grade Math Quiz</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --accent:#4f46e5; --ok:#16a34a; --bad:#dc2626; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:1.5rem; margin:8px 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .bar { height:8px; background:#e5e7eb; border-radius:99px; overflow:hidden; margin-bottom:16px; }
+  .bar > div { height:100%; background:var(--accent); width:0; transition:width .3s; }
+  .meta { color:var(--muted); font-size:.9rem; margin-bottom:8px; }
+  .q { font-size:1.2rem; font-weight:600; margin:0 0 16px; }
+  .opt { display:block; width:100%; text-align:left; padding:14px; margin:8px 0; font-size:1rem; border:2px solid #e5e7eb; background:#fff; border-radius:10px; cursor:pointer; color:var(--ink); }
+  .opt:hover:not(:disabled) { border-color:var(--accent); }
+  .opt.correct { border-color:var(--ok); background:#f0fdf4; }
+  .opt.wrong { border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled { cursor:default; }
+  .fb { min-height:24px; margin:10px 0; font-weight:600; }
+  .fb.ok { color:var(--ok); } .fb.bad { color:var(--bad); }
+  button.main { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 22px; font-size:1rem; cursor:pointer; }
+  button.main:disabled { opacity:.4; cursor:default; }
+  .score { font-size:2.4rem; font-weight:700; margin:8px 0; }
+  .review { text-align:left; margin-top:16px; }
+  .review div { padding:10px 0; border-top:1px solid #e5e7eb; font-size:.95rem; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>7th Grade Math Quiz</h1>
+  <p class="sub">20 multiple-choice questions. Pick an answer to see if you got it right.</p>
+
+  <div id="quiz" class="card">
+    <div class="bar"><div id="progress"></div></div>
+    <div class="meta" id="meta"></div>
+    <p class="q" id="question"></p>
+    <div id="options"></div>
+    <div class="fb" id="feedback"></div>
+    <button class="main" id="next" disabled>Next</button>
+  </div>
+
+  <div id="result" class="card hidden">
+    <div class="meta">Your result</div>
+    <div class="score" id="score"></div>
+    <p id="msg"></p>
+    <div class="review" id="review"></div>
+    <p><button class="main" id="restart">Try again</button></p>
+  </div>
+</div>
+
+<script>
+// Each question: q = text, a = options, c = index of the correct option, e = short explanation
+const QUESTIONS = [
+  { q:"What is -8 + 5?", a:["-13","-3","3","13"], c:1, e:"Start at -8 and move 5 to the right: -3." },
+  { q:"What is (-4) × (-6)?", a:["-24","-10","10","24"], c:3, e:"A negative times a negative is positive: 24." },
+  { q:"Solve for x: 3x + 5 = 20", a:["3","5","7","25/3"], c:1, e:"Subtract 5: 3x = 15. Divide by 3: x = 5." },
+  { q:"What is 25% of 80?", a:["10","20","25","32"], c:1, e:"25% = 1/4, and 80 ÷ 4 = 20." },
+  { q:"What is 3/4 + 1/8?", a:["4/12","1/2","7/8","1"], c:2, e:"3/4 = 6/8, and 6/8 + 1/8 = 7/8." },
+  { q:"A car travels 150 miles in 3 hours. What is its speed (unit rate)?", a:["30 mph","45 mph","50 mph","450 mph"], c:2, e:"150 ÷ 3 = 50 miles per hour." },
+  { q:"Solve for x: x/4 − 2 = 6", a:["16","24","32","40"], c:2, e:"Add 2: x/4 = 8. Multiply by 4: x = 32." },
+  { q:"What is the area of a circle with radius 5? (Use π ≈ 3.14)", a:["15.7","31.4","78.5","314"], c:2, e:"Area = πr² = 3.14 × 25 = 78.5." },
+  { q:"What is the circumference of a circle with diameter 10? (Use π ≈ 3.14)", a:["15.7","31.4","62.8","78.5"], c:1, e:"Circumference = πd = 3.14 × 10 = 31.4." },
+  { q:"You roll a fair six-sided die. What is the probability of rolling an even number?", a:["1/6","1/3","1/2","2/3"], c:2, e:"Even numbers: 2, 4, 6. That is 3 out of 6 = 1/2." },
+  { q:"What is the mean (average) of 4, 8, 6, 10, 12?", a:["6","7","8","10"], c:2, e:"Sum = 40, and 40 ÷ 5 = 8." },
+  { q:"What is the median of 3, 9, 5, 7, 11?", a:["5","7","7.5","9"], c:1, e:"In order: 3, 5, 7, 9, 11. The middle value is 7." },
+  { q:"Simplify: 2(x + 3)", a:["2x + 3","2x + 5","2x + 6","x + 6"], c:2, e:"Distribute the 2: 2·x + 2·3 = 2x + 6." },
+  { q:"A $40 jacket is on sale for 15% off. What is the sale price?", a:["$25","$34","$36","$37"], c:1, e:"15% of 40 = 6, and 40 − 6 = $34." },
+  { q:"Two angles of a triangle measure 50° and 60°. What is the third angle?", a:["60°","70°","80°","130°"], c:1, e:"Angles add to 180°: 180 − 110 = 70°." },
+  { q:"Solve the proportion: 3/5 = x/20", a:["4","12","15","33"], c:1, e:"20 is 4 times 5, so x = 3 × 4 = 12." },
+  { q:"What is -12 ÷ 3?", a:["-36","-9","-4","4"], c:2, e:"A negative divided by a positive is negative: -4." },
+  { q:"What is the volume of a rectangular prism that is 4 by 5 by 3?", a:["12","47","60","94"], c:2, e:"Volume = length × width × height = 4 × 5 × 3 = 60." },
+  { q:"Which describes the solution of 2x < 10?", a:["x < 5","x > 5","x < 20","x > 20"], c:0, e:"Divide both sides by 2: x < 5." },
+  { q:"What is 7 − (−3)?", a:["-10","-4","4","10"], c:3, e:"Subtracting a negative is adding: 7 + 3 = 10." }
+];
+
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+let order, idx, score, answers;
+const $ = id => document.getElementById(id);
+
+function start(){
+  // shuffle question order and the answer order within each question
+  order = shuffle(QUESTIONS).map(q => {
+    const opts = q.a.map((text,i)=>({text, correct:i===q.c}));
+    return { q:q.q, e:q.e, opts:shuffle(opts) };
+  });
+  idx = 0; score = 0; answers = [];
+  $("quiz").classList.remove("hidden");
+  $("result").classList.add("hidden");
+  show();
+}
+
+function show(){
+  const item = order[idx];
+  $("meta").textContent = `Question ${idx+1} of ${order.length}`;
+  $("progress").style.width = (idx/order.length*100)+"%";
+  $("question").textContent = item.q;
+  $("feedback").textContent = ""; $("feedback").className = "fb";
+  $("next").disabled = true;
+  $("next").textContent = idx === order.length-1 ? "See results" : "Next";
+  const box = $("options"); box.innerHTML = "";
+  item.opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o.text;
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+}
+
+function choose(i){
+  const item = order[idx];
+  const btns = [...document.querySelectorAll(".opt")];
+  btns.forEach((b,k)=>{
+    b.disabled = true;
+    if(item.opts[k].correct) b.classList.add("correct");
+  });
+  const right = item.opts[i].correct;
+  if(right) score++; else btns[i].classList.add("wrong");
+  answers.push({ q:item.q, right, picked:item.opts[i].text, correct:item.opts.find(o=>o.correct).text, e:item.e });
+  $("feedback").textContent = (right ? "Correct! " : "Not quite. ") + item.e;
+  $("feedback").className = "fb " + (right ? "ok" : "bad");
+  $("next").disabled = false;
+}
+
+$("next").onclick = () => {
+  idx++;
+  if(idx < order.length) show(); else finish();
+};
+
+function finish(){
+  $("quiz").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  const pct = Math.round(score/order.length*100);
+  $("score").textContent = `${score} / ${order.length} (${pct}%)`;
+  $("msg").textContent = pct>=90 ? "Excellent work!" : pct>=70 ? "Good job! Review the ones you missed." : "Keep practicing. Check the explanations below.";
+  const r = $("review"); r.innerHTML = "";
+  answers.forEach((a,i)=>{
+    const d = document.createElement("div");
+    d.textContent = `${a.right?"✅":"❌"} ${i+1}. ${a.q} ` + (a.right ? `(${a.correct})` : `You: ${a.picked}. Correct: ${a.correct}. ${a.e}`);
+    r.appendChild(d);
+  });
+  window.scrollTo(0,0);
+}
+
+$("restart").onclick = start;
+start();
+</script>
+</body>
+</html>
