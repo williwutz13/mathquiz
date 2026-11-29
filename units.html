@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Silly Unit Conversion Quiz</title>
+<title>Knasiga enheter</title>
 <style>
-  :root { --bg:#fff8ec; --card:#fff; --ink:#1f2937; --muted:#6b7280; --accent:#ea580c; --ok:#16a34a; --bad:#dc2626; }
+  :root { --bg:#fff8ec; --card:#fff; --ink:#1f2937; --muted:#6b7280; --accent:#ea580c; --ok:#16a34a; --bad:#dc2626; --wa:#128c7e; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   .wrap { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
   h1 { font-size:1.5rem; margin:8px 0 4px; }
-  .sub { color:var(--muted); margin:0 0 20px; }
-  .card { background:var(--card); border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  .card { background:var(--card); border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:14px; }
+  details { background:var(--card); border-radius:14px; padding:12px 20px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:14px; }
+  summary { cursor:pointer; font-weight:600; }
+  table { border-collapse:collapse; width:100%; margin-top:10px; font-size:.95rem; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid #e5e7eb; }
   .bar { height:8px; background:#e5e7eb; border-radius:99px; overflow:hidden; margin-bottom:16px; }
   .bar > div { height:100%; background:var(--accent); width:0; transition:width .3s; }
   .meta { color:var(--muted); font-size:.9rem; margin-bottom:8px; }
@@ -23,18 +27,40 @@
   .opt:disabled { cursor:default; }
   .fb { min-height:24px; margin:10px 0; font-weight:600; }
   .fb.ok { color:var(--ok); } .fb.bad { color:var(--bad); }
-  button.main { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 22px; font-size:1rem; cursor:pointer; }
+  button.main { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 22px; font-size:1rem; cursor:pointer; margin:4px 6px 4px 0; }
   button.main:disabled { opacity:.4; cursor:default; }
+  button.wa { background:var(--wa); }
+  button.sec { background:#e5e7eb; color:var(--ink); }
   .score { font-size:2.4rem; font-weight:700; margin:8px 0; }
   .review { text-align:left; margin-top:16px; }
   .review div { padding:10px 0; border-top:1px solid #e5e7eb; font-size:.95rem; }
   .hidden { display:none; }
+  .note { color:var(--muted); font-size:.9rem; min-height:20px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Silly Unit Conversion Quiz 🐘🍌</h1>
-  <p class="sub">5 questions with very serious, very silly units.</p>
+  <h1>Knasiga enheter 🐘🍌</h1>
+  <p class="sub">30 frågor med väldigt seriösa och väldigt knasiga enheter. Alla prefix från tera till piko är med.</p>
+
+  <details>
+    <summary>Prefix-fusklapp (tryck för att öppna)</summary>
+    <table>
+      <tr><th>Prefix</th><th>Symbol</th><th>Betyder</th></tr>
+      <tr><td>tera</td><td>T</td><td>1 000 000 000 000 (en biljon)</td></tr>
+      <tr><td>giga</td><td>G</td><td>1 000 000 000 (en miljard)</td></tr>
+      <tr><td>mega</td><td>M</td><td>1 000 000 (en miljon)</td></tr>
+      <tr><td>kilo</td><td>k</td><td>1 000 (tusen)</td></tr>
+      <tr><td>hekto</td><td>h</td><td>100 (hundra)</td></tr>
+      <tr><td>deka</td><td>da</td><td>10 (tio)</td></tr>
+      <tr><td>deci</td><td>d</td><td>0,1 (en tiondel)</td></tr>
+      <tr><td>centi</td><td>c</td><td>0,01 (en hundradel)</td></tr>
+      <tr><td>milli</td><td>m</td><td>0,001 (en tusendel)</td></tr>
+      <tr><td>mikro</td><td>µ</td><td>0,000001 (en miljondel)</td></tr>
+      <tr><td>nano</td><td>n</td><td>en miljarddel</td></tr>
+      <tr><td>piko</td><td>p</td><td>en biljondel</td></tr>
+    </table>
+  </details>
 
   <div id="quiz" class="card">
     <div class="bar"><div id="progress"></div></div>
@@ -42,61 +68,196 @@
     <p class="q" id="question"></p>
     <div id="options"></div>
     <div class="fb" id="feedback"></div>
-    <button class="main" id="next" disabled>Next</button>
+    <button class="main" id="next" disabled>Nästa</button>
   </div>
 
   <div id="result" class="card hidden">
-    <div class="meta">Your result</div>
+    <div class="meta">Ditt resultat</div>
     <div class="score" id="score"></div>
     <p id="msg"></p>
+    <div>
+      <button class="main wa" id="share">📲 Dela via WhatsApp</button>
+      <button class="main sec" id="copy">Kopiera rapport</button>
+    </div>
+    <div class="note" id="note"></div>
     <div class="review" id="review"></div>
-    <p><button class="main" id="restart">Try again</button></p>
+    <p><button class="main" id="restart">Försök igen</button></p>
   </div>
 </div>
 
 <script>
+// q = fråga, a = svarsalternativ, c = index för rätt svar, e = förklaring, s = kort namn (för rapporten), p = prefix
 const QUESTIONS = [
-  { q:"One elephant weighs 5,000 kg. How many kilograms are 5 milli-elephants?",
-    a:["2.5 kg","25 kg","250 kg","25,000 kg"], c:1,
-    e:"Milli means 1/1000. 5 milli-elephants = 0.005 elephants, and 0.005 × 5,000 kg = 25 kg." },
-  { q:"A banana is 20 cm long. How long is 1 kilo-banana in meters?",
-    a:["20 m","200 m","2,000 m","20,000 m"], c:1,
-    e:"Kilo means 1000. 1,000 × 20 cm = 20,000 cm, and 100 cm = 1 m, so that is 200 m." },
-  { q:"A giraffe is 5 meters tall. How many centimeters tall are 3 giraffes stacked on top of each other?",
-    a:["150 cm","1,500 cm","15,000 cm","15 cm"], c:1,
-    e:"3 × 5 m = 15 m, and 15 m × 100 = 1,500 cm." },
-  { q:"A snail crawls at 1 millimeter per second. How far does it go in 1 hour, in meters?",
-    a:["0.36 m","3.6 m","36 m","360 m"], c:1,
-    e:"1 hour = 3,600 seconds, so 3,600 mm. Divide by 1,000 to get 3.6 m." },
-  { q:"One bucket holds 10 liters. How many milliliters are 3 milli-buckets?",
-    a:["3 mL","30 mL","300 mL","3,000 mL"], c:1,
-    e:"3 milli-buckets = 0.003 buckets = 0.03 L (0.003 × 10). Then 0.03 L × 1,000 = 30 mL." }
+  // tera
+  { s:"1 tera-hamster i ton", p:"tera",
+    q:"En hamster väger 100 g. Hur många ton väger 1 tera-hamster?",
+    a:["10 000 000 ton","100 000 000 ton","1 000 000 000 ton","1 000 000 ton"], c:1,
+    e:"Tera betyder en biljon (1 000 000 000 000). 1 biljon × 100 g = 100 000 000 000 000 g. Dela med 1 000 för kg: 100 000 000 000 kg. Dela med 1 000 igen för ton: 100 000 000 ton." },
+  { s:"1 tera-banan i km", p:"tera",
+    q:"En banan är 20 cm lång. Hur många kilometer lång är 1 tera-banan?",
+    a:["2 000 000 km","20 000 000 km","200 000 000 km","2 000 000 000 km"], c:2,
+    e:"Tera = en biljon. 1 biljon × 20 cm = 20 000 000 000 000 cm = 200 000 000 000 m = 200 000 000 km. Det är längre än avståndet från jorden till solen (cirka 150 miljoner km)!" },
+
+  // giga
+  { s:"2 giga-elefanter i ton", p:"giga",
+    q:"En elefant väger 5 000 kg. Hur många ton väger 2 giga-elefanter?",
+    a:["1 000 000 000 ton","10 000 000 000 ton","100 000 000 000 ton","10 000 000 ton"], c:1,
+    e:"Giga = en miljard. 2 miljarder × 5 000 kg = 10 000 000 000 000 kg. Dela med 1 000 för ton: 10 000 000 000 ton." },
+  { s:"1 giga-giraff i km", p:"giga",
+    q:"En giraff är 5 m hög. Hur många kilometer är 1 giga-giraff?",
+    a:["500 000 km","5 000 000 km","50 000 000 km","5 000 km"], c:1,
+    e:"Giga = en miljard. 1 miljard × 5 m = 5 000 000 000 m = 5 000 000 km. Det är ungefär 13 gånger avståndet till månen." },
+  { s:"4 giga-nysningar i sekunder", p:"giga",
+    q:"En nysning varar 0,5 sekunder. Hur många sekunder varar 4 giga-nysningar?",
+    a:["200 000 000 s","2 000 000 000 s","20 000 000 000 s","4 000 000 000 s"], c:1,
+    e:"Giga = en miljard. 4 miljarder × 0,5 s = 2 000 000 000 s. Det är ungefär 63 år av nonstop-nysande." },
+
+  // mega
+  { s:"3 mega-hinkar i liter", p:"mega",
+    q:"En hink rymmer 10 liter. Hur många liter rymmer 3 mega-hinkar?",
+    a:["3 000 000 liter","30 000 000 liter","300 000 000 liter","13 liter"], c:1,
+    e:"Mega = en miljon. 3 miljoner × 10 liter = 30 000 000 liter." },
+  { s:"5 mega-hamstrar i kg", p:"mega",
+    q:"En hamster väger 100 g. Hur många kilogram väger 5 mega-hamstrar?",
+    a:["50 000 kg","500 000 kg","5 000 000 kg","5 000 kg"], c:1,
+    e:"Mega = en miljon. 5 miljoner × 100 g = 500 000 000 g. Dela med 1 000: 500 000 kg." },
+
+  // kilo
+  { s:"1 kilo-banan i meter", p:"kilo",
+    q:"En banan är 20 cm lång. Hur många meter är 1 kilo-banan?",
+    a:["20 m","200 m","2 000 m","20 000 m"], c:1,
+    e:"Kilo = tusen. 1 000 × 20 cm = 20 000 cm. Dela med 100: 200 m." },
+  { s:"3 kilo-giraffer i meter", p:"kilo",
+    q:"En giraff är 5 m hög. Hur många meter blir 3 kilo-giraffer staplade på varandra?",
+    a:["1 500 m","15 000 m","150 000 m","15 m"], c:1,
+    e:"Kilo = tusen. 3 000 × 5 m = 15 000 m." },
+  { s:"2 kilo-elefanter i ton", p:"kilo",
+    q:"En elefant väger 5 000 kg. Hur många ton väger 2 kilo-elefanter? (1 ton = 1 000 kg)",
+    a:["1 000 ton","10 000 ton","100 000 ton","10 ton"], c:1,
+    e:"Kilo = tusen. 2 000 × 5 000 kg = 10 000 000 kg. Dela med 1 000: 10 000 ton." },
+
+  // hekto
+  { s:"1 hekto-katt i kg", p:"hekto",
+    q:"En katt väger 4 kg. Hur många kilogram väger 1 hekto-katt?",
+    a:["40 kg","400 kg","4 000 kg","4 kg"], c:1,
+    e:"Hekto = hundra. 100 × 4 kg = 400 kg." },
+  { s:"2,5 hekto-hinkar i liter", p:"hekto",
+    q:"En hink rymmer 10 liter. Hur många liter rymmer 2,5 hekto-hinkar?",
+    a:["250 liter","2 500 liter","25 000 liter","25 liter"], c:1,
+    e:"Hekto = hundra. 2,5 × 100 = 250 hinkar. 250 × 10 liter = 2 500 liter." },
+
+  // deka
+  { s:"1 deka-pizza i cm", p:"deka",
+    q:"En pizza är 30 cm bred. Hur många centimeter blir en rad med 1 deka-pizza?",
+    a:["30 cm","300 cm","3 000 cm","3 cm"], c:1,
+    e:"Deka = tio. 10 × 30 cm = 300 cm." },
+  { s:"6 deka-hamstrar i gram", p:"deka",
+    q:"En hamster väger 100 g. Hur många gram väger 6 deka-hamstrar?",
+    a:["600 g","6 000 g","60 000 g","60 g"], c:1,
+    e:"Deka = tio. 6 × 10 = 60 hamstrar. 60 × 100 g = 6 000 g." },
+
+  // deci
+  { s:"1 deci-elefant i kg", p:"deci",
+    q:"En elefant väger 5 000 kg. Hur många kilogram väger 1 deci-elefant?",
+    a:["50 kg","500 kg","5 000 kg","50 000 kg"], c:1,
+    e:"Deci = en tiondel (0,1). En tiondel av 5 000 kg är 500 kg." },
+  { s:"5 deci-pizzor i cm", p:"deci",
+    q:"En pizza är 30 cm bred. Hur många centimeter bred är 5 deci-pizzor?",
+    a:["1,5 cm","15 cm","150 cm","6 cm"], c:1,
+    e:"Deci = en tiondel. 5 tiondelar är en halv pizza. Hälften av 30 cm är 15 cm." },
+
+  // centi
+  { s:"3 centi-elefanter i kg", p:"centi",
+    q:"En elefant väger 5 000 kg. Hur många kilogram väger 3 centi-elefanter?",
+    a:["15 kg","150 kg","1 500 kg","1,5 kg"], c:1,
+    e:"Centi = en hundradel (0,01). 3 hundradelar = 0,03 elefanter. 0,03 × 5 000 kg = 150 kg." },
+  { s:"4 centi-giraffer i cm", p:"centi",
+    q:"En giraff är 5 m hög. Hur många centimeter höga är 4 centi-giraffer?",
+    a:["2 cm","20 cm","200 cm","0,2 cm"], c:1,
+    e:"Centi = en hundradel. 4 hundradelar av 5 m = 0,2 m = 20 cm. Precis en banan!" },
+  { s:"1 centi-hink i ml", p:"centi",
+    q:"En hink rymmer 10 liter. Hur många milliliter rymmer 1 centi-hink?",
+    a:["10 ml","100 ml","1 000 ml","10 000 ml"], c:1,
+    e:"Centi = en hundradel. En hundradel av 10 liter = 0,1 liter = 100 ml." },
+
+  // milli
+  { s:"5 milli-elefanter i kg", p:"milli",
+    q:"En elefant väger 5 000 kg. Hur många kilogram väger 5 milli-elefanter?",
+    a:["2,5 kg","25 kg","250 kg","25 000 kg"], c:1,
+    e:"Milli = en tusendel (0,001). 5 tusendelar = 0,005 elefanter. 0,005 × 5 000 kg = 25 kg." },
+  { s:"2 milli-blåvalar i kg", p:"milli",
+    q:"En blåval väger 150 000 kg. Hur många kilogram väger 2 milli-blåvalar?",
+    a:["30 kg","300 kg","3 000 kg","3 kg"], c:1,
+    e:"Milli = en tusendel. 2 tusendelar = 0,002. 0,002 × 150 000 kg = 300 kg." },
+  { s:"3 milli-hinkar i ml", p:"milli",
+    q:"En hink rymmer 10 liter. Hur många milliliter rymmer 3 milli-hinkar?",
+    a:["3 ml","30 ml","300 ml","3 000 ml"], c:1,
+    e:"Milli = en tusendel. 3 tusendelar × 10 liter = 0,03 liter = 30 ml." },
+
+  // mikro
+  { s:"5 mikro-badkar i ml", p:"mikro",
+    q:"Ett badkar rymmer 200 liter. Hur många milliliter rymmer 5 mikro-badkar?",
+    a:["0,1 ml","1 ml","10 ml","100 ml"], c:1,
+    e:"Mikro = en miljondel. 5 miljondelar × 200 liter = 0,001 liter = 1 ml." },
+  { s:"1 mikro-giraff i µm", p:"mikro",
+    q:"En giraff är 5 m hög. Hur många mikrometer (µm) hög är 1 mikro-giraff?",
+    a:["0,5 µm","5 µm","50 µm","5 000 µm"], c:1,
+    e:"Mikro = en miljondel. 5 m = 5 000 000 µm. En miljondel av det är 5 µm, ungefär lika stort som en bakterie." },
+  { s:"10 mikro-hamstrar i mg", p:"mikro",
+    q:"En hamster väger 100 g. Hur många milligram väger 10 mikro-hamstrar?",
+    a:["0,1 mg","1 mg","10 mg","100 mg"], c:1,
+    e:"Mikro = en miljondel. 100 g = 100 000 mg. 10 miljondelar av det: 100 000 × 10 ÷ 1 000 000 = 1 mg." },
+
+  // nano
+  { s:"1 nano-banan i nm", p:"nano",
+    q:"En banan är 20 cm lång. Hur många nanometer (nm) lång är 1 nano-banan?",
+    a:["0,02 nm","0,2 nm","2 nm","20 nm"], c:1,
+    e:"Nano = en miljarddel. 20 cm = 200 000 000 nm. En miljarddel av det är 0,2 nm, ungefär lika stort som en atom." },
+  { s:"1 nano-elefant i mg", p:"nano",
+    q:"En elefant väger 5 000 kg. Hur många milligram väger 1 nano-elefant? (1 kg = 1 000 000 mg)",
+    a:["0,5 mg","5 mg","50 mg","500 mg"], c:1,
+    e:"Nano = en miljarddel. 5 000 kg = 5 000 000 000 mg. En miljarddel av det är 5 mg." },
+  { s:"2 nano-giraffer i nm", p:"nano",
+    q:"En giraff är 5 m hög. Hur många nanometer (nm) höga är 2 nano-giraffer?",
+    a:["1 nm","10 nm","100 nm","0,1 nm"], c:1,
+    e:"Nano = en miljarddel. 5 m = 5 000 000 000 nm. En miljarddel av det är 5 nm, och 2 stycken blir 10 nm." },
+
+  // piko
+  { s:"1 piko-elefant i µg", p:"piko",
+    q:"En elefant väger 5 000 kg. Hur många mikrogram (µg) väger 1 piko-elefant? (1 g = 1 000 000 µg)",
+    a:["0,5 µg","5 µg","50 µg","500 µg"], c:1,
+    e:"Piko = en biljondel. 5 000 kg = 5 000 000 g = 5 000 000 000 000 µg. En biljondel av det är 5 µg." },
+  { s:"6 piko-nysningar i ps", p:"piko",
+    q:"En nysning varar 0,5 sekunder. Hur många pikosekunder (ps) varar 6 piko-nysningar?",
+    a:["0,3 ps","3 ps","30 ps","6 ps"], c:1,
+    e:"Piko = en biljondel. 1 s = 1 000 000 000 000 ps, så 0,5 s = 500 000 000 000 ps. En biljondel av det är 0,5 ps, och 6 stycken blir 3 ps." }
 ];
 
 function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
-let order, idx, score, answers;
+let order, idx, score, answers, reportText = "";
 const $ = id => document.getElementById(id);
 
 function start(){
   order = shuffle(QUESTIONS).map(q => {
     const opts = q.a.map((text,i)=>({text, correct:i===q.c}));
-    return { q:q.q, e:q.e, opts:shuffle(opts) };
+    return { q:q.q, e:q.e, s:q.s, p:q.p, opts:shuffle(opts) };
   });
   idx = 0; score = 0; answers = [];
   $("quiz").classList.remove("hidden");
   $("result").classList.add("hidden");
+  $("note").textContent = "";
   show();
 }
 
 function show(){
   const item = order[idx];
-  $("meta").textContent = `Question ${idx+1} of ${order.length}`;
+  $("meta").textContent = `Fråga ${idx+1} av ${order.length}`;
   $("progress").style.width = (idx/order.length*100)+"%";
   $("question").textContent = item.q;
   $("feedback").textContent = ""; $("feedback").className = "fb";
   $("next").disabled = true;
-  $("next").textContent = idx === order.length-1 ? "See results" : "Next";
+  $("next").textContent = idx === order.length-1 ? "Visa resultat" : "Nästa";
   const box = $("options"); box.innerHTML = "";
   item.opts.forEach((o,i)=>{
     const b = document.createElement("button");
@@ -115,28 +276,56 @@ function choose(i){
   });
   const right = item.opts[i].correct;
   if(right) score++; else btns[i].classList.add("wrong");
-  answers.push({ q:item.q, right, picked:item.opts[i].text, correct:item.opts.find(o=>o.correct).text, e:item.e });
-  $("feedback").textContent = (right ? "Correct! " : "Not quite. ") + item.e;
+  answers.push({ q:item.q, s:item.s, p:item.p, right, picked:item.opts[i].text, correct:item.opts.find(o=>o.correct).text, e:item.e });
+  $("feedback").textContent = (right ? "Rätt! " : "Inte riktigt. ") + item.e;
   $("feedback").className = "fb " + (right ? "ok" : "bad");
   $("next").disabled = false;
 }
 
 $("next").onclick = () => { idx++; if(idx < order.length) show(); else finish(); };
 
+function buildReport(pct){
+  const wrong = answers.filter(a => !a.right);
+  const date = new Date().toLocaleDateString("sv-SE");
+  let t = `Knasiga enheter – resultat\nDatum: ${date}\nPoäng: ${score}/${order.length} (${pct}%)\n`;
+  if (wrong.length === 0) {
+    t += "\nAlla rätt! 🎉";
+  } else {
+    const prefixes = [...new Set(wrong.map(a => a.p))];
+    t += `\nPrefix att öva på: ${prefixes.join(", ")}\n\nFel svar (${wrong.length}):\n`;
+    wrong.forEach(a => { t += `❌ ${a.s}: svarade ${a.picked}, rätt är ${a.correct}\n`; });
+  }
+  return t.trim();
+}
+
 function finish(){
   $("quiz").classList.add("hidden");
   $("result").classList.remove("hidden");
   const pct = Math.round(score/order.length*100);
   $("score").textContent = `${score} / ${order.length} (${pct}%)`;
-  $("msg").textContent = pct===100 ? "Perfect! You are a certified Master of Milli-Elephants." : pct>=60 ? "Nice! Check the ones you missed." : "Keep practicing. Check the explanations below.";
+  $("msg").textContent = pct>=90 ? "Fantastiskt! Du är en certifierad Mästare på Milli-Elefanter." : pct>=70 ? "Bra jobbat! Titta på de du missade." : "Fortsätt öva. Läs förklaringarna nedan och öppna prefix-fusklappen.";
   const r = $("review"); r.innerHTML = "";
   answers.forEach((a,i)=>{
     const d = document.createElement("div");
-    d.textContent = `${a.right?"✅":"❌"} ${i+1}. ${a.q} ` + (a.right ? `(${a.correct})` : `You: ${a.picked}. Correct: ${a.correct}. ${a.e}`);
+    d.textContent = `${a.right?"✅":"❌"} ${i+1}. ${a.q} ` + (a.right ? `(${a.correct})` : `Du: ${a.picked}. Rätt: ${a.correct}. ${a.e}`);
     r.appendChild(d);
   });
+  reportText = buildReport(pct);
   window.scrollTo(0,0);
 }
+
+$("share").onclick = () => {
+  window.open("https://wa.me/?text=" + encodeURIComponent(reportText), "_blank");
+};
+
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(reportText);
+    $("note").textContent = "Rapporten är kopierad. Klistra in den i WhatsApp.";
+  } catch (e) {
+    $("note").textContent = "Det gick inte att kopiera. Använd knappen för WhatsApp i stället.";
+  }
+};
 
 $("restart").onclick = start;
 start();
